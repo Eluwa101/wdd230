@@ -4,273 +4,59 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sacrament Meeting Assignment Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
-      --paper: #e9f7ff;
-      --paper-line: #9cc8df;
-      --ink: #123949;
-      --ink-soft: #3f6577;
-      --teal: #123949;
-      --teal-deep: #0b2d3d;
-      --accent: #6ec7d8;
-      --card: #f8fdff;
-      --error: #a2453a;
+      --paper: #e9f7ff; --paper-line: #9cc8df; --ink: #123949;
+      --ink-soft: #3f6577; --teal: #123949; --teal-deep: #0b2d3d;
+      --accent: #6ec7d8; --card: #f8fdff; --error: #a2453a;
       --shadow: rgba(19, 55, 72, 0.12);
     }
-
     * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: Arial, Helvetica, sans-serif;
-      line-height: 1.6;
-      padding: 40px 24px 72px;
-    }
-
-    .wrap {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-
-    .page-head {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    .eyebrow {
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      font-size: 11px;
-      color: var(--accent);
-      margin-bottom: 8px;
-      font-weight: 700;
-    }
-
-    h1 {
-      margin: 0 0 10px;
-      font-size: clamp(1.7rem, 2vw, 2.6rem);
-      color: var(--teal-deep);
-    }
-
-    .sub {
-      font-size: 14px;
-      color: var(--ink-soft);
-      margin-bottom: 12px;
-    }
-
-    .back-link {
-      display: inline-block;
-      margin-top: 8px;
-      color: white;
-      background: var(--teal-deep);
-      padding: 10px 18px;
-      border-radius: 999px;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 32px;
-      align-items: start;
-    }
-
-    .panel, .slip {
-      background: var(--card);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      box-shadow: 0 8px 24px var(--shadow);
-    }
-
-    .panel {
-      padding: 24px 22px 28px;
-    }
-
-    .panel h2 {
-      margin: 0 0 16px;
-      font-size: 12px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--teal-deep);
-      border-bottom: 1px solid var(--paper-line);
-      padding-bottom: 10px;
-    }
-
-    label {
-      display: block;
-      margin: 18px 0 8px;
-      font-size: 14px;
-      color: var(--ink-soft);
-    }
-
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Arial, Helvetica, sans-serif; line-height: 1.6; padding: 40px 24px 72px; }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .page-head { text-align: center; margin-bottom: 28px; }
+    .eyebrow { letter-spacing: .18em; text-transform: uppercase; font-size: 11px; color: var(--accent); margin-bottom: 8px; font-weight: 700; }
+    h1 { margin: 0 0 10px; font-size: clamp(1.7rem, 2vw, 2.6rem); color: var(--teal-deep); }
+    .sub { font-size: 14px; color: var(--ink-soft); margin-bottom: 12px; }
+    .back-link { display: inline-block; margin-top: 8px; color: white; background: var(--teal-deep); padding: 10px 18px; border-radius: 999px; text-decoration: none; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+    .panel, .slip { background: var(--card); border: 1px solid var(--accent); border-radius: 10px; box-shadow: 0 8px 24px var(--shadow); }
+    .panel { padding: 24px 22px 28px; }
+    .panel h2 { margin: 0 0 16px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--teal-deep); border-bottom: 1px solid var(--paper-line); padding-bottom: 10px; }
+    label { display: block; margin: 18px 0 8px; font-size: 14px; color: var(--ink-soft); }
     label.first { margin-top: 0; }
-
-    input, textarea, select, button {
-      font: inherit;
-    }
-
-    input[type="text"], input[type="date"], input[type="number"], textarea, select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid var(--paper-line);
-      border-radius: 6px;
-      background: #fffefb;
-      color: var(--ink);
-      font-size: 16px;
-    }
-
-    textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
-
-    .row2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    hr {
-      margin: 22px 0 12px;
-      border: none;
-      border-top: 1px dashed var(--paper-line);
-    }
-
-    .slip-outer {
-      position: sticky;
-      top: 20px;
-    }
-
-    .slip {
-      position: relative;
-      padding: 28px 28px 20px;
-      overflow: hidden;
-    }
-
-    .slip::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: linear-gradient(90deg, var(--teal) 0 50%, var(--accent) 50% 100%);
-    }
-
-    .paper-heading {
-      margin: 18px 0 18px;
-      font-size: clamp(1rem, 1.3vw, 1.3rem);
-      line-height: 1.35;
-      text-align: center;
-      font-weight: 700;
-      color: var(--teal-deep);
-    }
-
-    .slip-body p {
-      margin: 0 0 14px;
-      color: var(--ink);
-      font-size: 15px;
-      line-height: 1.75;
-    }
-
-    .fact {
-      display: flex;
-      gap: 10px;
-      margin: 10px 0;
-      font-size: 15px;
-      color: var(--ink);
-    }
-
-    .fact .label {
-      min-width: 110px;
-      color: var(--ink-soft);
-      margin: 0;
-      font-weight: 600;
-    }
-
-    .fact .value {
-      font-weight: 700;
-      color: var(--teal-deep);
-      margin: 0;
-    }
-
-    .divider {
-      border: none;
-      border-top: 1px dashed var(--paper-line);
-      margin: 18px 0;
-    }
-
-    .scriptures,
-    .resources {
-      margin: 8px 0 0;
-      padding-left: 20px;
-      font-size: 15px;
-      line-height: 1.8;
-      color: var(--teal-deep);
-    }
-
-    .scriptures li, .resources li {
-      margin-bottom: 6px;
-    }
-
-    .sign-off {
-      margin-top: 18px;
-      font-size: 15px;
-      color: var(--ink);
-    }
-
-    .sign-off .org {
-      display: block;
-      margin-top: 10px;
-      font-weight: 700;
-      color: var(--teal-deep);
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    button {
-      background: var(--teal-deep);
-      color: #fff;
-      border: 1px solid var(--teal-deep);
-      border-radius: 6px;
-      padding: 11px 16px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.2s ease;
-    }
-
-    button.secondary {
-      background: var(--accent);
-      color: var(--teal-deep);
-      border-color: var(--teal-deep);
-    }
-
-    button:hover {
-      opacity: 0.92;
-    }
-
-    .status {
-      min-height: 18px;
-      margin-top: 12px;
-      font-size: 12px;
-      text-align: center;
-      font-weight: 600;
-      color: var(--teal);
-    }
-
-    @media (max-width: 820px) {
-      .grid { grid-template-columns: 1fr; }
-      .slip-outer { position: static; }
-      .row2 { grid-template-columns: 1fr; }
-    }
+    input, textarea, select, button { font: inherit; }
+    input[type="text"], input[type="date"], input[type="number"], textarea, select { width: 100%; padding: 12px 14px; border: 1px solid var(--paper-line); border-radius: 6px; background: #fffefb; color: var(--ink); font-size: 16px; }
+    textarea { min-height: 76px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    hr { margin: 22px 0 12px; border: none; border-top: 1px dashed var(--paper-line); }
+    .slip-outer { position: sticky; top: 20px; }
+    .slip { position: relative; padding: 28px 28px 20px; overflow: hidden; }
+    .slip::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, var(--teal) 0 50%, var(--accent) 50% 100%); }
+    .paper-heading { margin: 18px 0; font-size: clamp(1rem, 1.3vw, 1.3rem); line-height: 1.35; text-align: center; font-weight: 700; color: var(--teal-deep); }
+    .slip-body p { margin: 0 0 14px; color: var(--ink); font-size: 15px; line-height: 1.75; }
+    .fact { display: flex; gap: 10px; margin: 10px 0; font-size: 15px; color: var(--ink); }
+    .fact .label { min-width: 110px; color: var(--ink-soft); margin: 0; font-weight: 600; }
+    .fact .value { font-weight: 700; color: var(--teal-deep); margin: 0; }
+    .divider { border: none; border-top: 1px dashed var(--paper-line); margin: 18px 0; }
+    .scriptures, .resources { margin: 8px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.8; color: var(--teal-deep); }
+    .scriptures li, .resources li { margin-bottom: 6px; }
+    .sign-off { margin-top: 18px; font-size: 15px; color: var(--ink); }
+    .sign-off .org { display: block; margin-top: 10px; font-weight: 700; color: var(--teal-deep); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button { background: var(--teal-deep); color: #fff; border: 1px solid var(--teal-deep); border-radius: 6px; padding: 11px 16px; font-weight: 700; cursor: pointer; transition: opacity .2s ease; }
+    button.secondary { background: var(--accent); color: var(--teal-deep); border-color: var(--teal-deep); }
+    button:hover { opacity: .92; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .status { min-height: 18px; margin-top: 12px; font-size: 12px; text-align: center; font-weight: 600; color: var(--teal); }
+    .slip-overlay { display: none; position: fixed; inset: 0; z-index: 999; padding: 24px; overflow: auto; background: rgba(19, 55, 72, .92); }
+    .slip-overlay.visible { display: flex; align-items: center; justify-content: center; }
+    .overlay-content { width: min(100%, 1100px); max-height: 92vh; overflow: auto; }
+    .overlay-toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+    .slip-fullscreen { padding: 36px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .slip-outer { position: static; } .row2 { grid-template-columns: 1fr; } }
+    @media print { .page-head, .panel, .actions, .status, .slip-overlay { display: none !important; } body { padding: 0; background: white; } .grid { display: block; } .slip-outer { position: static; } .slip { box-shadow: none; } }
   </style>
 </head>
 <body>
@@ -285,46 +71,33 @@
     <div class="grid">
       <div class="panel">
         <h2>Assignment Details</h2>
-
         <label class="first" for="name">Recipient's name</label>
         <input type="text" id="name" value="Sister Endurance Akpan Oyama">
-
         <div class="row2">
-          <div>
-            <label for="date">Meeting date</label>
-            <input type="date" id="date" value="2026-06-28">
-          </div>
-          <div>
-            <label for="time">Time allotted</label>
-            <input type="text" id="time" value="7–10 minutes">
-          </div>
+          <div><label for="date">Meeting date</label><input type="date" id="date" value="2026-06-28"></div>
+          <div><label for="time">Time allotted</label><input type="text" id="time" value="7–10 minutes"></div>
         </div>
-
-        <label for="assignment">Assignment</label>
-        <input type="text" id="assignment" value="Give a Talk">
-
-        <label for="order">Order / role (optional)</label>
-        <input type="text" id="order" value="Second Speaker">
-
-        <label for="topic">Topic</label>
-        <input type="text" id="topic" value="Enduring to the End">
-
+        <label for="assignment">Assignment</label><input type="text" id="assignment" value="Give a Talk">
+        <label for="order">Order / role (optional)</label><input type="text" id="order" value="Second Speaker">
+        <label for="topic">Topic</label><input type="text" id="topic" value="Enduring to the End">
         <label for="scriptures">Scriptures to consider (one per line)</label>
         <textarea id="scriptures">2 Nephi 31:20
 Matthew 24:13
 Doctrine and Covenants 14:7
 Mosiah 5:15</textarea>
-
         <label for="context">Context paragraph</label>
         <textarea id="context">This topic aims to strengthen our resolve to remain faithful to Jesus Christ throughout our lives, persevere through challenges, and continue keeping our covenants.</textarea>
-
         <label for="resources">Study resources (one per line — label | url, or just a note)</label>
         <textarea id="resources">Gospel Topics study guide | https://www.churchofjesuschrist.org/study/manual/gospel-topics/endure-to-the-end-study-guide?lang=eng
 "The Strength to Endure," General Conference 2013 | https://www.churchofjesuschrist.org/study/general-conference/2013/10/the-strength-to-endure?lang=eng
 Also feel free to reference any other materials relating to the topic in the Gospel Library.</textarea>
-
-        <label for="signoff">Signed by</label>
-        <input type="text" id="signoff" value="The Bishopric">
+        <label for="signoff">Signed by</label><input type="text" id="signoff" value="The Bishopric">
+        <hr>
+        <label for="paper">PDF paper size</label>
+        <select id="paper"><option value="a4">A4</option><option value="letter">Letter (8.5 × 11 in)</option></select>
+        <label for="pdfMargin">PDF page margin (mm)</label><input type="number" id="pdfMargin" value="20" min="5" max="40">
+        <label for="density">PDF layout density</label>
+        <select id="density"><option value="normal">Normal</option><option value="dense">Dense</option><option value="airy">Airy</option></select>
       </div>
 
       <div class="slip-outer">
@@ -332,10 +105,19 @@ Also feel free to reference any other materials relating to the topic in the Gos
         <div class="actions">
           <button id="copyBtn">Copy</button>
           <button id="downloadBtn" class="secondary">Download TXT</button>
+          <button id="downloadPdfBtn" class="secondary">Download PDF</button>
           <button id="printBtn" class="secondary">Print</button>
+          <button id="fullscreenBtn" class="secondary" aria-haspopup="dialog">View</button>
         </div>
         <div class="status" id="status" role="status" aria-live="polite"></div>
       </div>
+    </div>
+  </div>
+
+  <div class="slip-overlay" id="slipOverlay" aria-hidden="true">
+    <div class="overlay-content" role="dialog" aria-modal="true" aria-label="Fullscreen assignment preview">
+      <div class="overlay-toolbar"><button id="closeOverlay" class="secondary">✕ Close</button></div>
+      <div class="slip slip-fullscreen" id="slipFullscreen" tabindex="-1"></div>
     </div>
   </div>
 
@@ -348,22 +130,15 @@ Also feel free to reference any other materials relating to the topic in the Gos
 
     function formatDate(iso) {
       if (!iso) return '';
-      try {
-        const [y, m, d] = iso.split('-').map(Number);
-        const dt = new Date(y, m - 1, d);
-        const weekday = dt.toLocaleDateString('en-US', { weekday: 'long' });
-        const month = dt.toLocaleDateString('en-US', { month: 'long' });
-        return `${weekday}, ${month} ${d}, ${y}`;
-      } catch {
-        return iso;
-      }
+      const [year, month, day] = iso.split('-').map(Number);
+      const date = new Date(year, month - 1, day);
+      const weekday = date.toLocaleDateString('en-US', { weekday: 'long' });
+      const monthName = date.toLocaleDateString('en-US', { month: 'long' });
+      return `${weekday}, ${monthName} ${day}, ${year}`;
     }
 
     function parseLines(id) {
-      return document.getElementById(id).value
-        .split(/\n/)
-        .map(line => line.trim())
-        .filter(Boolean);
+      return document.getElementById(id).value.split(/\n/).map(line => line.trim()).filter(Boolean);
     }
 
     function getAssignmentData() {
@@ -381,154 +156,217 @@ Also feel free to reference any other materials relating to the topic in the Gos
       };
     }
 
-    function buildPlainText(data) {
-      const lines = [];
-      const dateStr = formatDate(data.date);
+    function safeSplitResource(value) {
+      const idx = value.indexOf('|');
+      return idx === -1 ? { label: value, url: '' } : { label: value.slice(0, idx).trim(), url: value.slice(idx + 1).trim() };
+    }
 
-      lines.push(`Dear ${data.name || '—'},`);
-      lines.push('');
-      lines.push('You have been assigned to participate in our upcoming Sacrament Meeting. Please find the details of your assignment below:');
-      lines.push('');
-      if (dateStr) lines.push(`Date: ${dateStr}`);
+    function buildPlainText(data) {
+      const lines = [`Dear ${data.name || '—'},`, '', 'You have been assigned to participate in our upcoming Sacrament Meeting. Please find the details of your assignment below:', ''];
+      if (data.date) lines.push(`Date: ${formatDate(data.date)}`);
       if (data.assignment) lines.push(`Assignment: ${data.assignment}${data.order ? ` (${data.order})` : ''}`);
       if (data.time) lines.push(`Time allotted: ${data.time}`);
       if (data.topic) lines.push(`Topic: ${data.topic}`);
-      if (data.scriptures.length) {
-        lines.push('');
-        lines.push('Scriptures to consider:');
-        data.scriptures.forEach(scripture => lines.push(`- ${scripture}`));
-      }
-      if (data.context) {
-        lines.push('');
-        lines.push(data.context);
-      }
-      if (data.resources.length) {
-        lines.push('');
-        lines.push('Study resources:');
-        data.resources.forEach(resource => lines.push(`- ${resource}`));
-      }
-      if (data.signoff) {
-        lines.push('');
-        lines.push(`– ${data.signoff}`);
-      }
-
+      if (data.scriptures.length) lines.push('', 'Scriptures to consider:', ...data.scriptures.map(item => `- ${item}`));
+      if (data.context) lines.push('', data.context);
+      lines.push('', 'We kindly invite you to prayerfully prepare for this opportunity to uplift and inspire yourself and the ward members. Please arrive early and sit on the stand before the meeting begins.', '', 'May the Lord bless you as you serve faithfully.');
+      if (data.resources.length) lines.push('', 'Study resources:', ...data.resources.map(item => `- ${item}`));
+      if (data.signoff) lines.push('', `– ${data.signoff}`);
       return lines.join('\n');
     }
 
-    function safeSplitResource(value) {
-      const idx = value.indexOf('|');
-      if (idx === -1) return { label: value, url: '' };
-      return {
-        label: value.slice(0, idx).trim(),
-        url: value.slice(idx + 1).trim()
-      };
-    }
-
     function buildSlipHtml(data) {
-      const dateStr = formatDate(data.date) || '—';
-      const name = data.name || '—';
-      const time = data.time || '—';
-      const assignment = data.assignment || '—';
-      const order = data.order ? ` (${data.order})` : '';
-      const topic = data.topic || '—';
-
-      let html = `
+      const resources = data.resources.map(resource => {
+        const parsed = safeSplitResource(resource);
+        return parsed.url
+          ? `<li><a href="${esc(parsed.url)}" target="_blank" rel="noopener noreferrer">${esc(parsed.label)}</a></li>`
+          : `<li>${esc(parsed.label)}</li>`;
+      }).join('');
+      return `
         <h2 class="paper-heading">The Church of Jesus Christ of Latter-day Saints<br>Adams Estate Ward Osogbo Nigeria Stake</h2>
         <div class="slip-body">
-          <p>Dear <strong>${esc(name)}</strong>,</p>
+          <p>Dear <strong>${esc(data.name || '—')}</strong>,</p>
           <p>You have been assigned to participate in our upcoming Sacrament Meeting. Please find the details of your assignment below:</p>
-
-          <div class="fact"><span class="label">Date</span><span class="value">${esc(dateStr)}</span></div>
-          <div class="fact"><span class="label">Assignment</span><span class="value">${esc(assignment)}${esc(order)}</span></div>
-          <div class="fact"><span class="label">Time allotted</span><span class="value">${esc(time)}</span></div>
-          <div class="fact"><span class="label">Topic</span><span class="value">${esc(topic)}</span></div>
-
-          ${data.scriptures.length ? `
-            <hr class="divider">
-            <p><strong>Scriptures to consider:</strong></p>
-            <ul class="scriptures">
-              ${data.scriptures.map(scripture => `<li>${esc(scripture)}</li>`).join('')}
-            </ul>
-          ` : ''}
-
-          ${data.context ? `
-            <p>${esc(data.context)}</p>
-          ` : ''}
-
+          <div class="fact"><span class="label">Date</span><span class="value">${esc(formatDate(data.date) || '—')}</span></div>
+          <div class="fact"><span class="label">Assignment</span><span class="value">${esc(data.assignment || '—')}${esc(data.order ? ` (${data.order})` : '')}</span></div>
+          <div class="fact"><span class="label">Time allotted</span><span class="value">${esc(data.time || '—')}</span></div>
+          <div class="fact"><span class="label">Topic</span><span class="value">${esc(data.topic || '—')}</span></div>
+          ${data.scriptures.length ? `<hr class="divider"><p><strong>Scriptures to consider:</strong></p><ul class="scriptures">${data.scriptures.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : ''}
+          ${data.context ? `<p>${esc(data.context)}</p>` : ''}
           <p>We kindly invite you to prayerfully prepare for this opportunity to uplift and inspire yourself and the ward members. Please arrive early and sit on the stand before the meeting begins.</p>
-
-          ${data.resources.length ? `
-            <hr class="divider">
-            <p><strong>Study resources:</strong></p>
-            <ul class="resources">
-              ${data.resources.map(resource => {
-                const parsed = safeSplitResource(resource);
-                if (parsed.url) {
-                  return `<li><a href="${esc(parsed.url)}" target="_blank" rel="noopener noreferrer">${esc(parsed.label)}</a></li>`;
-                }
-                return `<li>${esc(parsed.label)}</li>`;
-              }).join('')}
-            </ul>
-          ` : ''}
-
-          ${data.signoff ? `
-            <div class="sign-off">With love and appreciation,<span class="org">${esc(data.signoff)}</span></div>
-          ` : ''}
-        </div>
-      `;
-
-      return html;
+          ${data.resources.length ? `<hr class="divider"><p><strong>Study resources:</strong></p><ul class="resources">${resources}</ul>` : ''}
+          ${data.signoff ? `<div class="sign-off">With love and appreciation,<span class="org">${esc(data.signoff)}</span></div>` : ''}
+        </div>`;
     }
 
     function showStatus(message, isError = false) {
-      const el = document.getElementById('status');
-      el.textContent = message || '';
-      el.style.color = isError ? 'var(--error)' : 'var(--teal)';
+      const status = document.getElementById('status');
+      status.textContent = message || '';
+      status.style.color = isError ? 'var(--error)' : 'var(--teal)';
     }
 
     function render() {
-      const data = getAssignmentData();
-      document.getElementById('slip').innerHTML = buildSlipHtml(data);
+      const html = buildSlipHtml(getAssignmentData());
+      document.getElementById('slip').innerHTML = html;
+      if (document.getElementById('slipOverlay').classList.contains('visible')) {
+        document.getElementById('slipFullscreen').innerHTML = html;
+      }
     }
 
-    document.querySelectorAll('input, textarea').forEach(el => {
-      el.addEventListener('input', render);
-    });
+    document.querySelectorAll('input, textarea, select').forEach(element => element.addEventListener('input', render));
+    document.querySelectorAll('select').forEach(element => element.addEventListener('change', render));
 
     document.getElementById('copyBtn').addEventListener('click', async () => {
-      const data = getAssignmentData();
-      const text = buildPlainText(data);
       try {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(buildPlainText(getAssignmentData()));
         showStatus('Copied to clipboard');
-      } catch {
-        const temp = document.createElement('textarea');
-        temp.value = text;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-        showStatus('Copied to clipboard');
+      } catch (error) {
+        showStatus('Unable to copy — check browser clipboard permissions.', true);
       }
-      setTimeout(() => showStatus(''), 2000);
+      setTimeout(() => showStatus(''), 2500);
     });
 
     document.getElementById('downloadBtn').addEventListener('click', () => {
       const data = getAssignmentData();
-      const content = buildPlainText(data);
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'assignment.txt';
-      a.click();
+      const filename = (data.name || 'assignment').replace(/[^a-z0-9]+/gi, '_');
+      const url = URL.createObjectURL(new Blob([buildPlainText(data)], { type: 'text/plain;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `assignment_${filename}.txt`;
+      link.click();
       URL.revokeObjectURL(url);
       showStatus('TXT downloaded');
-      setTimeout(() => showStatus(''), 2000);
+      setTimeout(() => showStatus(''), 2500);
     });
 
-    document.getElementById('printBtn').addEventListener('click', () => {
-      window.print();
+    document.getElementById('downloadPdfBtn').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showStatus('PDF library failed to load. Check your connection and try again.', true);
+        return;
+      }
+      button.disabled = true;
+      showStatus('Preparing PDF…');
+      try {
+        const data = getAssignmentData();
+        const { jsPDF } = window.jspdf;
+        const paper = document.getElementById('paper').value === 'letter' ? 'letter' : 'a4';
+        const doc = new jsPDF({ unit: 'mm', format: paper, orientation: 'portrait' });
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margin = Math.min(40, Math.max(5, Number(document.getElementById('pdfMargin').value) || 20));
+        const density = document.getElementById('density').value;
+        const fontSize = density === 'dense' ? 9 : density === 'airy' ? 12 : 10;
+        const lineHeight = density === 'dense' ? 4.5 : density === 'airy' ? 7 : 5.5;
+        const usableWidth = pageWidth - margin * 2;
+        const title = 'The Church of Jesus Christ of Latter-day Saints';
+        const ward = 'Adams Estate Ward Osogbo Nigeria Stake';
+        let y = margin;
+
+        function addPage() {
+          doc.addPage();
+          y = margin;
+          drawHeading();
+        }
+        function ensureSpace(height) {
+          if (y + height > pageHeight - margin - 10) addPage();
+        }
+        function drawHeading() {
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(12);
+          doc.text(title, pageWidth / 2, y, { align: 'center', maxWidth: usableWidth });
+          y += 6;
+          doc.text(ward, pageWidth / 2, y, { align: 'center', maxWidth: usableWidth });
+          y += 10;
+        }
+        function write(text, options = {}) {
+          const { bold = false, indent = 0, gap = 0 } = options;
+          doc.setFont('helvetica', bold ? 'bold' : 'normal');
+          doc.setFontSize(fontSize);
+          const lines = doc.splitTextToSize(String(text), usableWidth - indent);
+          ensureSpace(lines.length * lineHeight + gap);
+          doc.text(lines, margin + indent, y);
+          y += lines.length * lineHeight + gap;
+        }
+
+        drawHeading();
+        write(`Dear ${data.name || '—'},`, { bold: true, gap: 2 });
+        write('You have been assigned to participate in our upcoming Sacrament Meeting. Please find the details of your assignment below:', { gap: 2 });
+        if (data.date) write(`Date: ${formatDate(data.date)}`);
+        if (data.assignment) write(`Assignment: ${data.assignment}${data.order ? ` (${data.order})` : ''}`);
+        if (data.time) write(`Time allotted: ${data.time}`);
+        if (data.topic) write(`Topic: ${data.topic}`);
+        if (data.scriptures.length) {
+          y += 2;
+          write('Scriptures to consider:', { bold: true });
+          data.scriptures.forEach(item => write(`- ${item}`, { indent: 3 }));
+        }
+        if (data.context) { y += 2; write(data.context); }
+        y += 2;
+        write('We kindly invite you to prayerfully prepare for this opportunity to uplift and inspire yourself and the ward members. Please arrive early and sit on the stand before the meeting begins.');
+        write('May the Lord bless you as you serve faithfully.', { gap: 2 });
+        if (data.resources.length) {
+          write('Study resources:', { bold: true });
+          data.resources.forEach((resource, index) => {
+            const parsed = safeSplitResource(resource);
+            write(`${index + 1}. ${parsed.label}`, { indent: 2 });
+            if (parsed.url) {
+              const lines = doc.splitTextToSize(parsed.url, usableWidth - 6);
+              lines.forEach(line => {
+                ensureSpace(lineHeight);
+                doc.setTextColor(0, 0, 180);
+                doc.text(line, margin + 6, y);
+                const width = doc.getTextWidth(line);
+                doc.link(margin + 6, y - lineHeight + 1, width, lineHeight, { url: parsed.url });
+                doc.setTextColor(0, 0, 0);
+                y += lineHeight;
+              });
+            }
+          });
+        }
+        if (data.signoff) { y += 3; write(`– ${data.signoff}`); }
+
+        const totalPages = doc.getNumberOfPages();
+        const filename = (data.name || 'assignment').replace(/[^a-z0-9]+/gi, '_');
+        for (let page = 1; page <= totalPages; page++) {
+          doc.setPage(page);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(90, 90, 90);
+          doc.text(`assignment_${filename}.pdf`, margin, pageHeight - 6);
+          doc.text(`Page ${page} / ${totalPages}`, pageWidth - margin, pageHeight - 6, { align: 'right' });
+        }
+        doc.save(`assignment_${filename}.pdf`);
+        showStatus('PDF downloaded');
+      } catch (error) {
+        console.error('PDF generation failed:', error);
+        showStatus('PDF generation failed. Please try again.', true);
+      } finally {
+        button.disabled = false;
+        setTimeout(() => showStatus(''), 3000);
+      }
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+    const overlay = document.getElementById('slipOverlay');
+    const viewButton = document.getElementById('fullscreenBtn');
+    const closeButton = document.getElementById('closeOverlay');
+    function closePreview() {
+      overlay.classList.remove('visible');
+      overlay.setAttribute('aria-hidden', 'true');
+      viewButton.focus();
+    }
+    viewButton.addEventListener('click', () => {
+      document.getElementById('slipFullscreen').innerHTML = buildSlipHtml(getAssignmentData());
+      overlay.classList.add('visible');
+      overlay.setAttribute('aria-hidden', 'false');
+      closeButton.focus();
+    });
+    closeButton.addEventListener('click', closePreview);
+    overlay.addEventListener('click', event => { if (event.target === overlay) closePreview(); });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && overlay.classList.contains('visible')) closePreview();
     });
 
     render();
